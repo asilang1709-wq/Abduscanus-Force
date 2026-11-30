@@ -1,0 +1,318 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Perfil privado del usuario autenticado en ABDUSCANUS FORCE.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "UID de Firebase Authentication del propietario."
+        },
+        "username": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 20,
+          "pattern": "^[a-zA-Z0-9_áéíóúÁÉÍÓÚñÑüÜ]{3,20}$",
+          "description": "Nombre de usuario visible."
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 5,
+          "maxLength": 120,
+          "description": "Correo electrónico asociado a la cuenta."
+        },
+        "age": {
+          "type": "integer",
+          "description": "Edad opcional del usuario (10 a 100 años)."
+        },
+        "experienceLevel": {
+          "type": "string",
+          "enum": [
+            "Estoy empezando",
+            "Tengo algo de experiencia",
+            "Entreno habitualmente"
+          ],
+          "description": "Nivel de experiencia deportiva."
+        },
+        "habitualActivity": {
+          "type": "string",
+          "enum": [
+            "Muy poca actividad",
+            "Actividad ocasional",
+            "Actividad frecuente"
+          ],
+          "description": "Actividad física habitual."
+        },
+        "preferredTrainingType": {
+          "type": "string",
+          "enum": ["Gimnasio", "Casa", "Running", "Variado"],
+          "description": "Tipo de entrenamiento preferido."
+        },
+        "trainingPreferences": {
+          "type": "string",
+          "maxLength": 200,
+          "description": "Preferencias generales opcionales de entrenamiento."
+        },
+        "personalGoal": {
+          "type": "string",
+          "maxLength": 200,
+          "description": "Objetivo personal saludable definido por el usuario."
+        },
+        "monthlyTargetSessions": {
+          "type": "integer",
+          "description": "Meta mensual de sesiones de entrenamiento (1 a 31)."
+        },
+        "accentColor": {
+          "type": "string",
+          "enum": ["azul", "verde", "morado", "rojo", "naranja", "cian"],
+          "description": "Color principal de personalización elegido por el usuario."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Fecha de creación en servidor."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Última actualización en servidor."
+        }
+      },
+      "required": [
+        "uid",
+        "username",
+        "email",
+        "experienceLevel",
+        "habitualActivity",
+        "preferredTrainingType",
+        "monthlyTargetSessions",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Workout": {
+      "title": "Workout",
+      "description": "Rutina de entrenamiento generada o guardada por el usuario.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "nombreRutina": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "tipoEntrenamiento": {
+          "type": "string",
+          "enum": ["Gimnasio", "Casa", "Running", "Entrenamiento general"]
+        },
+        "nivel": {
+          "type": "string",
+          "enum": ["Principiante", "Intermedio", "Avanzado"]
+        },
+        "tiempoMinutos": {
+          "type": "integer"
+        },
+        "objetivo": {
+          "type": "string",
+          "enum": [
+            "Fuerza",
+            "Resistencia",
+            "Movilidad",
+            "Condición física general"
+          ]
+        },
+        "material": {
+          "type": "string",
+          "enum": [
+            "Sin material",
+            "Mancuernas",
+            "Bandas elásticas",
+            "Máquinas de gimnasio",
+            "Material variado"
+          ]
+        },
+        "esDemo": {
+          "type": "boolean"
+        },
+        "isFavorite": {
+          "type": "boolean"
+        },
+        "calentamiento": {
+          "type": "object"
+        },
+        "vueltaCalma": {
+          "type": "object"
+        },
+        "ejercicios": {
+          "type": "array"
+        },
+        "consejosSeguridad": {
+          "type": "array"
+        },
+        "ejerciciosCompletados": {
+          "type": "array"
+        },
+        "completada": {
+          "type": "boolean"
+        },
+        "fecha": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "fechaCompletada": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "uid",
+        "nombreRutina",
+        "tipoEntrenamiento",
+        "nivel",
+        "tiempoMinutos",
+        "objetivo",
+        "material",
+        "esDemo",
+        "isFavorite",
+        "calentamiento",
+        "vueltaCalma",
+        "ejercicios",
+        "consejosSeguridad",
+        "ejerciciosCompletados",
+        "completada",
+        "fecha",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ActivityRecord": {
+      "title": "ActivityRecord",
+      "description": "Registro de sesión de entrenamiento completada para historial y seguimiento mensual.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "routineId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "nombreRutina": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "tipoEntrenamiento": {
+          "type": "string",
+          "enum": ["Gimnasio", "Casa", "Running", "Entrenamiento general"]
+        },
+        "tiempoMinutos": {
+          "type": "integer"
+        },
+        "fechaCompletada": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "monthKey": {
+          "type": "string",
+          "minLength": 7,
+          "maxLength": 7,
+          "pattern": "^\\d{4}-\\d{2}$"
+        },
+        "esDemo": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "uid",
+        "routineId",
+        "nombreRutina",
+        "tipoEntrenamiento",
+        "tiempoMinutos",
+        "fechaCompletada",
+        "monthKey",
+        "esDemo",
+        "createdAt"
+      ]
+    },
+    "Note": {
+      "title": "Note",
+      "description": "Nota personal del bloc de notas del usuario.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "content": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 5000
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "title", "content", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Perfil privado del usuario autenticado (PII restringida al propietario)."
+    },
+    "/users/{userId}/workouts/{workoutId}": {
+      "schema": { "$ref": "#/entities/Workout" },
+      "description": "Rutinas generadas, favoritas y completadas de un usuario."
+    },
+    "/users/{userId}/activity/{activityId}": {
+      "schema": { "$ref": "#/entities/ActivityRecord" },
+      "description": "Historial real de entrenamientos completados y seguimiento mensual."
+    },
+    "/users/{userId}/notes/{noteId}": {
+      "schema": { "$ref": "#/entities/Note" },
+      "description": "Notas personales del bloc de notas vinculadas a la cuenta."
+    }
+  }
+}

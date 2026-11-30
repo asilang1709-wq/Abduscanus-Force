@@ -1,0 +1,341 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global safety net: deny everything by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Global hardened helpers
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidUserProfile(data) {
+      return data.keys().hasAll([
+        'uid',
+        'username',
+        'email',
+        'experienceLevel',
+        'habitualActivity',
+        'preferredTrainingType',
+        'monthlyTargetSessions',
+        'createdAt',
+        'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'uid',
+        'username',
+        'email',
+        'age',
+        'experienceLevel',
+        'habitualActivity',
+        'preferredTrainingType',
+        'trainingPreferences',
+        'personalGoal',
+        'monthlyTargetSessions',
+        'accentColor',
+        'createdAt',
+        'updatedAt'
+      ])
+      && data.uid is string
+      && data.uid == request.auth.uid
+      && isValidId(data.uid)
+      && data.username is string
+      && data.username.size() >= 3
+      && data.username.size() <= 20
+      && data.username.matches('^[a-zA-Z0-9_áéíóúÁÉÍÓÚñÑüÜ]{3,20}$')
+      && data.email is string
+      && data.email.size() >= 5
+      && data.email.size() <= 120
+      && (!('age' in data) || (data.age is int && data.age >= 10 && data.age <= 100))
+      && data.experienceLevel is string
+      && data.experienceLevel in ['Estoy empezando', 'Tengo algo de experiencia', 'Entreno habitualmente']
+      && data.habitualActivity is string
+      && data.habitualActivity in ['Muy poca actividad', 'Actividad ocasional', 'Actividad frecuente']
+      && data.preferredTrainingType is string
+      && data.preferredTrainingType in ['Gimnasio', 'Casa', 'Running', 'Variado']
+      && (!('trainingPreferences' in data) || (data.trainingPreferences is string && data.trainingPreferences.size() <= 200))
+      && (!('personalGoal' in data) || (data.personalGoal is string && data.personalGoal.size() <= 200))
+      && data.monthlyTargetSessions is int
+      && data.monthlyTargetSessions >= 1
+      && data.monthlyTargetSessions <= 31
+      && (!('accentColor' in data) || (data.accentColor is string && data.accentColor in ['azul', 'verde', 'morado', 'rojo', 'naranja', 'cian']))
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidWarmupCooldown(block) {
+      return block is map
+      && block.keys().hasAll(['duracionMinutos', 'descripcion'])
+      && block.keys().hasOnly(['duracionMinutos', 'descripcion'])
+      && block.duracionMinutos is int
+      && block.duracionMinutos >= 1
+      && block.duracionMinutos <= 30
+      && block.descripcion is string
+      && block.descripcion.size() >= 1
+      && block.descripcion.size() <= 1000;
+    }
+
+    function isValidWorkout(data) {
+      return data.keys().hasAll([
+        'uid',
+        'nombreRutina',
+        'tipoEntrenamiento',
+        'nivel',
+        'tiempoMinutos',
+        'objetivo',
+        'material',
+        'esDemo',
+        'isFavorite',
+        'calentamiento',
+        'vueltaCalma',
+        'ejercicios',
+        'consejosSeguridad',
+        'ejerciciosCompletados',
+        'completada',
+        'fecha',
+        'createdAt',
+        'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'uid',
+        'nombreRutina',
+        'tipoEntrenamiento',
+        'nivel',
+        'tiempoMinutos',
+        'objetivo',
+        'material',
+        'esDemo',
+        'isFavorite',
+        'calentamiento',
+        'vueltaCalma',
+        'ejercicios',
+        'consejosSeguridad',
+        'ejerciciosCompletados',
+        'completada',
+        'fecha',
+        'fechaCompletada',
+        'createdAt',
+        'updatedAt'
+      ])
+      && data.uid is string
+      && data.uid == request.auth.uid
+      && isValidId(data.uid)
+      && data.nombreRutina is string
+      && data.nombreRutina.size() >= 1
+      && data.nombreRutina.size() <= 120
+      && data.tipoEntrenamiento is string
+      && data.tipoEntrenamiento in ['Gimnasio', 'Casa', 'Running', 'Entrenamiento general']
+      && data.nivel is string
+      && data.nivel in ['Principiante', 'Intermedio', 'Avanzado']
+      && data.tiempoMinutos is int
+      && data.tiempoMinutos >= 5
+      && data.tiempoMinutos <= 120
+      && data.objetivo is string
+      && data.objetivo in ['Fuerza', 'Resistencia', 'Movilidad', 'Condición física general']
+      && data.material is string
+      && data.material in ['Sin material', 'Mancuernas', 'Bandas elásticas', 'Máquinas de gimnasio', 'Material variado']
+      && data.esDemo is bool
+      && data.isFavorite is bool
+      && isValidWarmupCooldown(data.calentamiento)
+      && isValidWarmupCooldown(data.vueltaCalma)
+      && data.ejercicios is list
+      && data.ejercicios.size() >= 1
+      && data.ejercicios.size() <= 15
+      && data.ejercicios[0] is map
+      && data.consejosSeguridad is list
+      && data.consejosSeguridad.size() >= 1
+      && data.consejosSeguridad.size() <= 15
+      && data.consejosSeguridad[0] is string
+      && data.ejerciciosCompletados is list
+      && data.ejerciciosCompletados.size() <= 15
+      && (data.ejerciciosCompletados.size() == 0 || data.ejerciciosCompletados[0] is int)
+      && data.completada is bool
+      && data.fecha is string
+      && data.fecha.size() >= 1
+      && data.fecha.size() <= 40
+      && (!('fechaCompletada' in data) || (data.fechaCompletada is string && data.fechaCompletada.size() <= 40))
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidActivityRecord(data) {
+      return data.keys().hasAll([
+        'uid',
+        'routineId',
+        'nombreRutina',
+        'tipoEntrenamiento',
+        'tiempoMinutos',
+        'fechaCompletada',
+        'monthKey',
+        'esDemo',
+        'createdAt'
+      ])
+      && data.keys().hasOnly([
+        'uid',
+        'routineId',
+        'nombreRutina',
+        'tipoEntrenamiento',
+        'tiempoMinutos',
+        'fechaCompletada',
+        'monthKey',
+        'esDemo',
+        'createdAt'
+      ])
+      && data.uid is string
+      && data.uid == request.auth.uid
+      && isValidId(data.uid)
+      && data.routineId is string
+      && isValidId(data.routineId)
+      && data.nombreRutina is string
+      && data.nombreRutina.size() >= 1
+      && data.nombreRutina.size() <= 120
+      && data.tipoEntrenamiento is string
+      && data.tipoEntrenamiento in ['Gimnasio', 'Casa', 'Running', 'Entrenamiento general']
+      && data.tiempoMinutos is int
+      && data.tiempoMinutos >= 1
+      && data.tiempoMinutos <= 180
+      && data.fechaCompletada is string
+      && data.fechaCompletada.size() >= 1
+      && data.fechaCompletada.size() <= 40
+      && data.monthKey is string
+      && data.monthKey.size() == 7
+      && data.monthKey.matches('^\\d{4}-\\d{2}$')
+      && data.esDemo is bool
+      && data.createdAt is timestamp;
+    }
+
+    function isValidNote(data) {
+      return data.keys().hasAll(['uid', 'title', 'content', 'createdAt', 'updatedAt'])
+      && data.keys().hasOnly(['uid', 'title', 'content', 'createdAt', 'updatedAt'])
+      && data.uid is string
+      && data.uid == request.auth.uid
+      && isValidId(data.uid)
+      && data.title is string
+      && data.title.size() >= 1
+      && data.title.size() <= 100
+      && data.content is string
+      && data.content.size() >= 1
+      && data.content.size() <= 5000
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    // User profile document (strict owner-only PII isolation, no list)
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if false;
+      allow create: if isOwner(userId)
+        && isValidId(userId)
+        && isValidUserProfile(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isOwner(userId)
+        && isValidId(userId)
+        && isValidUserProfile(incoming())
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'username',
+          'email',
+          'age',
+          'experienceLevel',
+          'habitualActivity',
+          'preferredTrainingType',
+          'trainingPreferences',
+          'personalGoal',
+          'monthlyTargetSessions',
+          'accentColor',
+          'updatedAt'
+        ]);
+      allow delete: if isOwner(userId) && isValidId(userId);
+
+      // User's private workouts
+      match /workouts/{workoutId} {
+        allow get: if isOwner(userId) && isValidId(userId) && isValidId(workoutId);
+        allow list: if isOwner(userId) && resource.data.uid == request.auth.uid;
+        allow create: if isOwner(userId)
+          && isValidId(userId)
+          && isValidId(workoutId)
+          && exists(/databases/$(database)/documents/users/$(userId))
+          && isValidWorkout(incoming())
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if isOwner(userId)
+          && isValidId(userId)
+          && isValidId(workoutId)
+          && exists(/databases/$(database)/documents/users/$(userId))
+          && isValidWorkout(incoming())
+          && incoming().uid == existing().uid
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && (
+            incoming().diff(existing()).affectedKeys().hasOnly(['isFavorite', 'updatedAt'])
+            || incoming().diff(existing()).affectedKeys().hasOnly([
+              'ejerciciosCompletados',
+              'completada',
+              'fechaCompletada',
+              'updatedAt'
+            ])
+          );
+        allow delete: if isOwner(userId) && isValidId(userId) && isValidId(workoutId);
+      }
+
+      // User's private completed activity records
+      match /activity/{activityId} {
+        allow get: if isOwner(userId) && isValidId(userId) && isValidId(activityId);
+        allow list: if isOwner(userId) && resource.data.uid == request.auth.uid;
+        allow create: if isOwner(userId)
+          && isValidId(userId)
+          && isValidId(activityId)
+          && exists(/databases/$(database)/documents/users/$(userId))
+          && isValidActivityRecord(incoming())
+          && incoming().createdAt == request.time;
+        allow update: if false;
+        allow delete: if isOwner(userId) && isValidId(userId) && isValidId(activityId);
+      }
+
+      // User's private notepad notes
+      match /notes/{noteId} {
+        allow get: if isOwner(userId) && isValidId(userId) && isValidId(noteId);
+        allow list: if isOwner(userId) && resource.data.uid == request.auth.uid;
+        allow create: if isOwner(userId)
+          && isValidId(userId)
+          && isValidId(noteId)
+          && exists(/databases/$(database)/documents/users/$(userId))
+          && isValidNote(incoming())
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if isOwner(userId)
+          && isValidId(userId)
+          && isValidId(noteId)
+          && exists(/databases/$(database)/documents/users/$(userId))
+          && isValidNote(incoming())
+          && incoming().uid == existing().uid
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['title', 'content', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(userId) && isValidId(noteId);
+      }
+    }
+  }
+}

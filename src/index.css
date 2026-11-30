@@ -1,0 +1,207 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root {
+    --font-display: 'Outfit', system-ui, sans-serif;
+    --font-sans: 'Plus Jakarta Sans', system-ui, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+
+    --bg-canvas: #f8fafc;
+    --bg-panel: #ffffff;
+    --bg-panel-elevated: #f1f5f9;
+    --text-primary: #0f172a;
+    --text-secondary: #475569;
+    --border-subtle: rgba(15, 23, 42, 0.1);
+
+    --accent-primary: #287BFF;
+    --accent-hover: #1e6ae6;
+    --accent-light: #55B6FF;
+  }
+
+  :root[data-accent="azul"] {
+    --accent-primary: #287BFF;
+    --accent-hover: #1e6ae6;
+    --accent-light: #55B6FF;
+  }
+
+  :root[data-accent="verde"] {
+    --accent-primary: #00B35A;
+    --accent-hover: #00994D;
+    --accent-light: #34F58C;
+  }
+
+  :root[data-accent="morado"] {
+    --accent-primary: #8B3DFF;
+    --accent-hover: #7524EB;
+    --accent-light: #B580FF;
+  }
+
+  :root[data-accent="rojo"] {
+    --accent-primary: #FF2E4C;
+    --accent-hover: #E01B38;
+    --accent-light: #FF6B81;
+  }
+
+  :root[data-accent="naranja"] {
+    --accent-primary: #FF6B00;
+    --accent-hover: #E05A00;
+    --accent-light: #FF9633;
+  }
+
+  :root[data-accent="cian"] {
+    --accent-primary: #00AEE6;
+    --accent-hover: #0093C4;
+    --accent-light: #33D6FF;
+  }
+
+  .dark {
+    --bg-canvas: #080b12;
+    --bg-panel: #111827;
+    --bg-panel-elevated: #172033;
+    --text-primary: #ffffff;
+    --text-secondary: #cbd5e1;
+    --border-subtle: rgba(255, 255, 255, 0.08);
+  }
+
+  html {
+    font-family: var(--font-sans);
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
+
+  body {
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    overflow-x: hidden;
+    overscroll-behavior-y: contain;
+  }
+
+  button,
+  a,
+  [role='button'],
+  [role='tab'],
+  [role='switch'] {
+    touch-action: manipulation;
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: var(--font-display);
+  }
+
+  .font-mono, .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Prevent iOS Safari automatic zoom when focusing text inputs on mobile viewports */
+@media (max-width: 639px) {
+  input:not([type='checkbox']):not([type='radio']),
+  textarea,
+  select {
+    font-size: 16px;
+  }
+}
+
+/* Dynamic electric accent connection for existing utility classes */
+.bg-\[\#287BFF\] {
+  background-color: var(--accent-primary);
+}
+.bg-\[\#287BFF\]\/10 {
+  background-color: color-mix(in srgb, var(--accent-primary) 10%, transparent);
+}
+.bg-\[\#287BFF\]\/12 {
+  background-color: color-mix(in srgb, var(--accent-primary) 12%, transparent);
+}
+.bg-\[\#287BFF\]\/14 {
+  background-color: color-mix(in srgb, var(--accent-primary) 14%, transparent);
+}
+.bg-\[\#287BFF\]\/15 {
+  background-color: color-mix(in srgb, var(--accent-primary) 15%, transparent);
+}
+.hover\:bg-\[\#1e6ae6\]:hover {
+  background-color: var(--accent-hover);
+}
+.hover\:bg-\[\#287BFF\]:hover {
+  background-color: var(--accent-primary);
+}
+.hover\:bg-\[\#287BFF\]\/10:hover {
+  background-color: color-mix(in srgb, var(--accent-primary) 10%, transparent);
+}
+.hover\:bg-\[\#287BFF\]\/20:hover {
+  background-color: color-mix(in srgb, var(--accent-primary) 20%, transparent);
+}
+
+.text-\[\#287BFF\] {
+  color: var(--accent-primary);
+}
+.text-\[\#55B6FF\] {
+  color: var(--accent-light);
+}
+.dark\:text-\[\#55B6FF\]:where(.dark, .dark *) {
+  color: var(--accent-light);
+}
+:is(:where(.group):hover .group-hover\:text-\[\#287BFF\]) {
+  color: var(--accent-primary);
+}
+:is(:where(.group):hover .dark\:group-hover\:text-\[\#55B6FF\]:where(.dark, .dark *)) {
+  color: var(--accent-light);
+}
+
+.border-\[\#287BFF\] {
+  border-color: var(--accent-primary);
+}
+.border-\[\#287BFF\]\/20 {
+  border-color: color-mix(in srgb, var(--accent-primary) 20%, transparent);
+}
+.border-\[\#287BFF\]\/30 {
+  border-color: color-mix(in srgb, var(--accent-primary) 30%, transparent);
+}
+.border-\[\#287BFF\]\/40 {
+  border-color: color-mix(in srgb, var(--accent-primary) 40%, transparent);
+}
+.border-t-\[\#287BFF\] {
+  border-top-color: var(--accent-primary);
+}
+.border-r-\[\#55B6FF\] {
+  border-right-color: var(--accent-light);
+}
+.hover\:border-\[\#287BFF\]\/40:hover {
+  border-color: color-mix(in srgb, var(--accent-primary) 40%, transparent);
+}
+.hover\:border-\[\#287BFF\]\/50:hover {
+  border-color: color-mix(in srgb, var(--accent-primary) 50%, transparent);
+}
+.hover\:border-\[\#287BFF\]\/60:hover {
+  border-color: color-mix(in srgb, var(--accent-primary) 60%, transparent);
+}
+
+.focus\:border-\[\#287BFF\]:focus {
+  border-color: var(--accent-primary);
+}
+.focus\:ring-\[\#287BFF\]\/30:focus {
+  --tw-ring-color: color-mix(in srgb, var(--accent-primary) 30%, transparent);
+}
+.focus-visible\:outline-\[\#287BFF\]:focus-visible {
+  outline-color: var(--accent-primary);
+}
+.focus-visible\:outline-\[\#55B6FF\]:focus-visible {
+  outline-color: var(--accent-light);
+}
+.selection\:bg-\[\#287BFF\]\/30 ::selection,
+.selection\:bg-\[\#287BFF\]\/30::selection {
+  background-color: color-mix(in srgb, var(--accent-primary) 30%, transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

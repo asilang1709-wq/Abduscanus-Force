@@ -1,0 +1,6 @@
+{
+  "name": "ABDUSCANUS FORCE",
+  "description": "Aplicación de entrenamiento inteligente para generar rutinas de ejercicio personalizadas, seguras y progresivas. TRAIN SMART. MOVE STRONG.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
