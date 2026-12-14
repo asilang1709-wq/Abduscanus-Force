@@ -431,8 +431,8 @@ async function createServer() {
             return;
           }
           const patched = result.code.replace(
-            'transport.connect(createHMRHandler(handleMessage));',
-            '/* HMR disabled via DISABLE_HMR=true */'
+            /let wsTransport = createWebSocketModuleRunnerTransport\([\s\S]*?\}\);/,
+            'let wsTransport = { async connect() {}, async disconnect() {}, send() {} };'
           );
           res.type('application/javascript').send(patched);
         } catch (err) {
